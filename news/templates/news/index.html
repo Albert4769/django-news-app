@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Latest News</title>
+
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflara.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f5f5f5;
+            margin: 0;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        body.dark-mode {
+            background: #121212;
+            color: #e0e0e0;
+        }
+
+        header {
+            background: linear-gradient(90deg,#1e3c72,#2a5298);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        body.dark-mode header {
+            background: linear-gradient(90deg,#0f2027,#203a43);
+        }
+
+        /* Light/Dark toggle button */
+        .theme-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 40px
+            height: 40px
+            border-radius: 50;
+            border: none;
+            cursor: pointer;
+            background: rgba(255,255,255,0.25);
+            color: white;
+            font-size: 18px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            padding: 20px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input, select, button {
+            padding: 10px;
+            width: 100%;
+        }
+
+        body.dark-mode input,
+        body.dark-mode select {
+            background: #1e1e1e;
+            color: #fff;
+            border: 1px solid #444;
+        }
+
+        .news-card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px
+            margin-bottom: 15px
+            animation: fadeIn 0.5s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,1);
+        }
+
+        body.dark-mode .news-card {
+            background: #1e1e1e;
+        }
+
+        .news-card a {
+            text-decoration: none;
+            color: #1e3c72;
+            font-weight: bold;
+        }
+        
+        body.dark-mode .news-card a {
+            color: #81a1c1;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .pagination {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .pagination a {
+            margin: 0 5px;
+            text-decoration: none;
+            color: #1e3c72;
+        }
+
+        body.dark-mode .pagination a {
+            color: #81a1c1;
+        }
+    </style>
+</head>
+ 
+<body>
+
+<header>
+    <h1>Latest News</h1>
+    <button class="theme-toggle" onclick="toggleTheme()">
+        <i id="themeIcon" class="fas fa-moon"></i>
+    </button>
+</header>
+
+<div class="container">
+
+<form method="get" class="controls">
+    <input type="text" name="q" placeholder="search news..." value="{{ query }}">
+    <select name="country">
+        <option value="us" {% if country == 'us' %}select{% endif %}>USA</option>
+        <option value="gb" {% if country == 'gb' %}select{% endif %}>UK</option>
+        <option value="ng" {% if country == 'ng' %}select{% endif %}>Nigeria</option>
+        <option value="ca" {% if country == 'ca' %}select{% endif %}>Canada</option>
+    </select>
+    <button type="submit">Search</button>
+</form>
+
+{% for article in page_obj %}
+<div class="news-card"> 
+    <h3>{{ article.title }}</h3>
+    <p>{{ article.description }}</p>
+    <a href="{{ article.url }}" target="_blank">Read more</a>
+</div>
+{% endfor %}
+
+<div class="pagination"
+    {% if page_obj.has_previous %}
+        <a href="?q={{ query }}&country={{ country }}&page={{ page_obj.previous_page_number }}">- prev</a>
+    {% endif %}
+
+    page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+
+    {% if page_obj.has_next %}
+        <a href="?q={{ query }}&country={{ country }}&page={{ page_obj.next_page_number }}">Next -</a>
+    {% endif %}
+</div>
+
+</div>
+
+<script>
+    const body = document.body;
+    const icon = document.getElementById("themeIcon");
+
+    function applyTheme() {
+        const theme = localStorage.getItem("theme");
+        if (theme === "dark") {
+            body.classList.add("dark-mode");
+            icon.className = "fas fa-sun";
+        }
+    }
+
+    function toggleTheme() {
+        body.classList.toggle("dark-mode");
+
+        if (body.classList.contains("dark-mode")) {
+            icon.className = "fas fa-sun";
+            localStorage.setItem("theme", "dark"); 
+        } else {
+            icon.className = "fas fa-moon";
+            localStorage.setItem("theme", "light");
+        }
+    }
+
+    document.addEventListner("DOMContentLoaded", applyTheme);   
+</script>
+
+</body>
+</html>
